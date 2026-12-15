@@ -1,72 +1,97 @@
-# ☕ Gemma 1B Agentic Chatbot — CoffeeForYou  
-### An Offline-Friendly Agentic AI Chatbot using Google ADK + Gemma + LiteLLM
+# ☕ CoffeeChatAgent — CoffeeForYou
 
-This project showcases a **lightweight agentic AI system built on Gemma 1B**, powered through **Google ADK** and an **Intent → Chat agent pipeline**.  
-It is designed as a **fun, conversational café assistant ("CoffeeBot")** that understands user intent, responds naturally, recommends coffee based on mood, and handles simple order confirmations.
-
-💡 **Demo-ready for offline inference setups using Gemma.**  
-Runs efficiently on local machines using **Ollama + Gemma 1B**.
+An agentic café assistant (**CoffeeBot**) built with **Google Agent Development Kit (ADK)** and **Gemini (`gemini-3.5-flash-lite`)**.  
+It uses a two-step **Intent → Chat** sequential agent pipeline to understand user intent, respond empathetically to moods, recommend drinks from the café menu, and handle order confirmations.
 
 ---
 
-## 🚀 Features
+## 🧠 Agentic Architecture
 
-### **✔ Agentic Architecture (Google ADK)**
-Uses a clean two-agent pipeline:
-1. **IntentAgent** — classifies user messages into:
-   - greeting  
-   - menu_request  
-   - special_request  
-   - mood_expression  
-   - order_confirmation  
-   - smalltalk / unknown  
-2. **ChatAgent** — generates friendly, human-like café responses using embedded shop knowledge.
+`CoffeeChatAgent` is a `SequentialAgent` defined in [`agent2/agent.py`](agent2/agent.py) that runs two `LlmAgent` sub-agents in order:
 
-### **✔ Gemma 1B running locally**
-Inference powered through:
-- **Ollama**  
-- **LiteLLM → ADK integration**  
-- Fully local, privacy-friendly, offline-compatible
+1. **IntentAgent** (`output_key="intent"`)  
+   Classifies each user message into a single-token intent:
+   - `greeting`
+   - `menu_request`
+   - `special_request`
+   - `mood_expression`
+   - `order_confirmation`
+   - `smalltalk` / `unknown`
 
-### **✔ RAG-like Static Knowledge**
-Embedded menu + special items:
-- Latte, Cappuccino, Mocha  
-- Dopamine Desi Mocha  
-- Garam Adrak Wali Kaapi  
-- South Indian Filter Coffee  
-- Shahi Rose Cold Coffee (Bestseller)
+2. **ChatAgent** (`output_key="chat_reply"`)  
+   Reads the detected `intent` and responds as **CoffeeBot** using the embedded shop knowledge and behavior rules in [`agent2/instruction.py`](agent2/instruction.py).
 
-Mood-based auto recommendations:
-- Happy → Shahi Rose Cold Coffee  
-- Sad → Dopamine Desi Mocha  
-- Tired → South Indian Filter Coffee  
-- Sick → Garam Adrak Wali Kaapi  
+---
 
-### **✔ Natural Conversational Flow**
-The bot:
-- Greets warmly  
-- Asks how the user is feeling  
-- Suggests menu items  
-- Responds with empathy  
-- Recommends the perfect drink for the user's mood  
-- Confirms orders only when appropriate  
+## 📋 Menu & Mood Recommendations
 
-### **✔ Extremely Lightweight**
-No vector DB  
-No embeddings  
-No cloud computing  
-⚡ Just **Gemma + ADK + Python**.
+### Menu (`CoffeeForYou`)
+- **Latte** — Rs.250
+- **Cappuccino** — Rs.250
+- **Mocha** — Rs.300
+- **Dopamine Desi Mocha** — Rs.300
+- **Garam Adrak Wali Kaapi** — Rs.250
+- **South Indian Filter Coffee** — Rs.200
+- **Shahi Rose Cold Coffee** — Rs.350 *(Bestseller & Today's Special)*
 
-Prerequisites Setup
+### Mood-Based Recommendations
+| Mood | Recommended Drink |
+| :--- | :--- |
+| Happy | Shahi Rose Cold Coffee |
+| Sad | Dopamine Desi Mocha |
+| Tired | South Indian Filter Coffee |
+| Sick | Garam Adrak Wali Kaapi |
 
-Ensure the following tools are ready on your system:
+---
 
-* **Python 3.8+**
-* **Git**
-* **Ollama:** Must be [installed and running](https://ollama.com/).
-* **Gemma 3B Model:** Pull the model using the Ollama CLI:
-    ```bash
-    ollama pull gemma:3.1b
-    ```
+## 📁 Project Structure
 
-<img src="./images/output.png" alt="CoffeeBot Output Screenshot" width="700"/>
+```text
+agentic-chatbot adk/
+├── agent2/
+│   ├── __init__.py        # Exposes agent module for ADK
+│   ├── agent.py           # IntentAgent, ChatAgent, and CoffeeChatAgent (SequentialAgent)
+│   ├── instruction.py     # Shop menu, mood map, and agent instructions
+│   └── .env               # Local Gemini API key (gitignored)
+├── images/
+│   └── output.png         # ADK Dev UI conversation screenshot
+├── requirement.txt        # Python dependencies
+├── start_agent.bat        # Windows one-click launcher for ADK Web UI
+└── README.md
+```
+
+---
+
+## ⚙️ Setup & Run Locally (Windows)
+
+### 1. Prerequisites
+- **Python 3.10+**
+- A **Google Gemini API Key** from [Google AI Studio](https://aistudio.google.com/)
+
+### 2. Create Virtual Environment & Install Dependencies
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirement.txt
+```
+
+### 3. Configure Your Gemini API Key
+Create `agent2/.env` with:
+```env
+GOOGLE_GENAI_USE_VERTEXAI=FALSE
+GOOGLE_API_KEY=your_gemini_api_key_here
+```
+
+### 4. Start the ADK Web UI
+Run via PowerShell:
+```powershell
+.\.venv\Scripts\python.exe -m google.adk.cli web
+```
+Or double-click **`start_agent.bat`**.
+
+Then open **`http://127.0.0.1:8000`** in your browser and select **`agent2`**.
+
+---
+
+## 📸 Output
+
+<img src="./images/output.png" alt="CoffeeChatAgent ADK Dev UI Screenshot" width="800"/>
