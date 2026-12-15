@@ -1,0 +1,13 @@
+# Virtual environments
+venv/
+.venv/
+env/
+.env
+agent2/.env
+
+# Other common files to ignore
+__pycache__/
+*.pyc
+.DS_Store
+.adk/
+*/.adk/
